@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'sha256-JpWe4XgQN3bjHCY1s10jrd2dCfPZF8AaKZmAZdGVgII='; style-src 'unsafe-inline'; connect-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'sha256-51BZRupj8YXR7DwW0RzFOKNbSSsFW4QHiW6EsqKiJJw='; style-src 'unsafe-inline'; connect-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="从上学路走到最后那间部室。十一章交响叙事，约九十分钟。原唱与纯器乐双版本，可跟谱、选段和查看乐团座席。非官方同人演出，含完整剧透。">
 <meta name="theme-color" content="#071c20">
@@ -10,6 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="如果这颗星还记得我们 · Rewrite　·　交响音乐会">
 <meta property="og:description" content="从上学路走到最后那间部室。十一章交响叙事，约九十分钟。原唱与纯器乐双版本，可跟谱、选段和查看乐团座席。非官方同人演出，含完整剧透。">
+<link rel="preload" as="image" type="image/webp" href="scene-1.webp" fetchpriority="low">
 <title>如果这颗星还记得我们 · Rewrite 交响音乐会</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23112e32'/%3E%3Cpath fill='%23f7deab' d='M24 7A24 24 0 1 0 54 40A22 22 0 0 1 24 7M40 8Q42 23 55 24Q42 25 40 40Q38 25 25 24Q38 23 40 8'/%3E%3C/svg%3E">
 <style>:root {
@@ -732,18 +733,6 @@ async function getProgramme(){
  const stream=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
  return await new Response(stream).json();
 }
-function installScenes(target,urls){
- urls.forEach((url,i)=>{
-  const pic=new Image();
-  target.push(pic);
-  pic.decoding='async';
-  pic.fetchPriority=i?'low':'auto';
-  pic.onload=()=>{if(ui.ready&&Math.floor(view.scene/4)===i){view.artKey='';paintScene(view.scene)}};
-  let tries=0;
-  pic.onerror=()=>{if(tries++<2)setTimeout(()=>{pic.src=url+'?retry='+tries},1400*tries)};
-  pic.src=url;
- });
-}
 function connectHalls(node){
  const p=document.createElement('p'),a=document.createElement('a');
  a.href='https://linxialulu-hub.github.io/mahoyo-concert/';
@@ -758,6 +747,19 @@ function startHallFailure(e){
 }
 async function enter(){
 const S=await getProgramme();
+function installScenes(target,urls){
+ urls.forEach((url,i)=>{
+  const pic=new Image();
+  target.push(pic);
+  pic.decoding='async';
+  pic.fetchPriority=i?'low':'auto';
+  pic.onload=()=>{if(ui.ready&&Math.floor(view.scene/4)===i){view.artKey='';paintScene(view.scene)}};
+  let tries=0;
+  pic.onerror=()=>{if(tries++<2)setTimeout(()=>{pic.src=url+'?retry='+tries},1400*tries)};
+  pic.src=url;
+ });
+}
+
 
 
 'use strict';
