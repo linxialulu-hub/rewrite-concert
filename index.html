@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'sha256-51BZRupj8YXR7DwW0RzFOKNbSSsFW4QHiW6EsqKiJJw='; style-src 'unsafe-inline'; connect-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'sha256-9SfXrMq/1XfiH9HwTsXcJGKBDX85rbpdCRHshYsTiIs='; style-src 'unsafe-inline'; connect-src 'self'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="从上学路走到最后那间部室。十一章交响叙事，约九十分钟。原唱与纯器乐双版本，可跟谱、选段和查看乐团座席。非官方同人演出，含完整剧透。">
 <meta name="theme-color" content="#071c20">
@@ -558,6 +558,35 @@ button:disabled{cursor:default}
 #playBtn.busy{animation:waiting 1.6s ease-in-out infinite}
 @keyframes waiting{50%{outline-offset:6px;outline-color:#d8e3e350}}
 @media(prefers-reduced-motion:reduce){#arrivalLine{transition:none}#playBtn.busy{animation:none}}
+
+/* Audience view and the original desk diagram use the same stage. */
+#floor{isolation:isolate;overflow:hidden}
+#musicians{display:none;position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#floor.withPlayers #musicians{display:block}
+#floor.withPlayers #orchestra,#floor.withPlayers #seatTip{visibility:hidden;pointer-events:none}
+#castView{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;border:1px solid #bbd0dc3b;background:#07172351;flex:none}
+#castView button{display:flex;align-items:center;justify-content:center;border-radius:5px;padding:0 11px;font:500 13px/1.25 'Microsoft YaHei UI','PingFang SC',sans-serif;color:#c4d2da;letter-spacing:.03em;min-width:44px;height:26px;min-height:0;white-space:nowrap}
+#castView button[aria-pressed=true]{background:#fae2b5;color:#28241c}
+#stage #castView button[aria-pressed=true]{background:#c5e8d8;color:#122c29}
+#castView button:not([aria-pressed=true]):hover{color:white;background:#ccdeee16}
+#stage .cap,#stage .cap .circle,.stageHead{gap:clamp(5px,.78vw,13px)}
+#stage .cap h2,.stageHead h2{position:absolute;width:1px;height:1px;clip-path:inset(50%);padding:0;overflow:hidden}
+#pickSeat{margin-left:auto;white-space:nowrap}
+#houseStatus,#artistName,#houseView{position:absolute;z-index:3;max-width:96%;background:#0a1525eb;border:1px solid #ffefc554;line-height:1.3;font-size:12px;color:#fff3d9;border-radius:7px;padding:7px 12px;white-space:nowrap;letter-spacing:.04em}
+#artistName{transform:translateX(-50%);pointer-events:none;padding:5px 9px}
+#houseView{bottom:10px;left:50%;transform:translateX(-50%);min-height:29px}
+#houseView:hover{background:#1f2b3df7}
+#houseStatus{bottom:8px;left:50%;transform:translateX(-50%);pointer-events:none}
+#artistName[hidden],#houseStatus[hidden],#houseView[hidden]{display:none!important}
+#castView button:focus-visible,#houseView:focus-visible{outline:2px solid #fae2b5;outline-offset:2px}
+body.stageOnly #musicians{cursor:zoom-in}
+body.stageOnly #houseView{font-size:14px}
+@media(max-width:500px),(max-height:650px){
+ #castView button{height:23px;min-width:37px;padding:0 8px;font-size:12px}
+ #castView{padding:1px;border-radius:6px}
+ .stageHead{gap:6px}
+}
+@media(max-width:350px){#castView button{padding:0 5px}}
 </style>
 </head>
 <body>
@@ -634,9 +663,9 @@ button:disabled{cursor:default}
     <div id="paper"><canvas id="staves" role="img" aria-label="上行旋律，下行应答。点击小节跳到对应位置"></canvas></div>
     <div id="beat"><span id="tempo"></span><span id="meter"></span><span class="spacer"></span><span id="sheets"></span><button id="sHint" title="跳转到指定小节">跳转</button></div>
    </section>
-   <section class="card" id="stage" aria-label="同步乐团座席">
-    <div class="cap"><h2>乐团座席</h2><span id="active"><i></i><span id="activeCount">0</span> 组发声</span><button class="circle" id="bigStage" title="放大或还原座席" aria-pressed="false" aria-label="放大或还原座席"><svg><use href="#full"/></svg></button></div>
-    <div id="floor"><canvas id="orchestra" role="img" aria-label="按各声部实际分轨的瞬时电平照亮座席。点击声部查看详情"></canvas></div>
+   <section class="card" id="stage" aria-label="同步乐团演奏与座席">
+    <div class="cap"><h2>乐团座席</h2><div id="castView" role="group" aria-label="乐团视图"><button type="button" id="realPlayers" aria-pressed="true">舞台</button><button type="button" id="diagram" aria-pressed="false">座席</button></div><span id="active"><i></i><span id="activeCount">0</span> 组发声</span><button class="circle" id="bigStage" title="放大或还原舞台" aria-pressed="false" aria-label="放大或还原舞台"><svg><use href="#full"/></svg></button></div>
+    <div id="floor"><canvas id="orchestra" role="img" aria-label="按各声部实际分轨的瞬时电平照亮座席。点击声部查看详情"></canvas><canvas id="musicians" role="img" aria-label="写实乐团演奏，点选乐手查看近景。座席视图可检查声部电平"></canvas><output id="artistName" aria-live="off" hidden></output><button id="houseView" type="button" hidden>返回全景</button><span id="houseStatus" hidden>正在布置舞台…</span></div>
     <button id="seatInfo" title="选择一个声部查看分轨电平"><span id="seatName">点击任一座席查看电平</span><span id="dbBar"><span></span></span><span id="dbValue"></span></button>
    </section>
   </div>
@@ -1222,7 +1251,9 @@ function energy(d,t){
  const n=d.parts.length,beg=clamp(Math.floor(t/50),0,Math.floor(d.meter.length/n)-1)*n;
  return d.meter.subarray(beg,beg+n);
 }
-function stageFrame({r,d,t}){
+function stageFrame(loc){
+ if(ensemble.paint(loc))return;
+ const {r,d,t}=loc;
  if(!view.hasStage)return;
  const c=restore(stage,'floor'+view.floorH,'stageKey',drawPlan);
  const levels=audio.live&&!audio.busy?energy(d,t):null;
@@ -1628,6 +1659,7 @@ function help(){
  paragraph(body,'两版均采用 48 kHz 双声道 Opus。点击播放才会读取音频，下一段会提前载入。分享当前地址可以保留所选的版本。');
  paragraph(body,'建议使用新版 Edge 或 Chrome。系统睡眠或冻结后台标签页可能打断播放，回到本页即可继续。','footnote');
  paragraph(body,'本场为非官方同人演出。原作、原曲及演唱的权利归各自权利人所有。','footnote');
+ paragraph(body,'「舞台」按各声部的演奏时刻和分轨电平驱动虚拟乐手。点乐手看近景，再点画面返回全景。「座席」可以单独查看声部。动作是演奏示意，开启系统减少动态效果后仅保留灯光变化。');
  connectHalls(body);
 }
 function bindReader(){
@@ -1708,7 +1740,405 @@ async function startHall(){
  window.addEventListener('resize',reflow);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reflow()});
  $('playBtn').disabled=false;
 }
+
+// The stage shares the transport clock, the edition-specific score and each desk's real meter.
+const ensemble=(()=>{
+ const pack={"atlas":{"cond":{"tag":"cond","poses":{"ready":[0,1],"play":[1,16],"left":[17,16],"quiet":[33,11]},"sz":[160,297],"off":[-0.5242,-2.1096],"res":124,"reel":"baton","xy":[[636,2],[2,2],[166,2],[330,2],[494,2],[658,2],[822,2],[986,2],[1150,2],[1314,2],[1478,2],[1642,2],[2,304],[166,304],[330,304],[494,304],[658,304],[822,304],[986,304],[1150,304],[1314,304],[1478,304],[1642,304],[2,606],[166,606],[330,606],[494,606],[658,606],[822,606],[986,606],[1150,606],[1314,606],[1478,606],[1642,606],[2,908],[166,908],[330,908],[494,908],[658,908],[822,908],[986,908],[1150,908],[1314,908],[1478,908]]},"v1a":{"tag":"v1a","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[102,167],"off":[-0.3983,-1.5698],"res":92,"reel":"violins","xy":[[796,554],[956,176],[1062,176],[1168,176],[1274,176],[1380,176],[1486,176],[2,350],[108,350],[214,350],[320,350],[426,350],[532,350],[638,350],[744,350],[850,350],[956,350],[1062,350],[1168,350],[1274,350],[1380,350],[1486,350],[2,522],[108,522],[214,522]]},"v1b":{"tag":"v1b","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[101,169],"off":[-0.3874,-1.5807],"res":92,"reel":"violins","xy":[[690,554],[2,2],[108,2],[214,2],[320,2],[426,2],[532,2],[638,2],[744,2],[850,2],[956,2],[1062,2],[1168,2],[1274,2],[1380,2],[1486,2],[2,176],[108,176],[214,176],[320,176],[426,176],[532,176],[638,176],[744,176],[850,176]]},"v1c":{"tag":"v1c","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[102,167],"off":[-0.3983,-1.5807],"res":92,"reel":"violins","xy":[[902,554],[320,522],[426,522],[532,522],[638,522],[744,522],[850,522],[956,522],[1062,522],[1168,522],[1274,522],[1380,522],[1486,522],[2,694],[108,694],[214,694],[320,694],[426,694],[532,694],[638,694],[744,694],[850,694],[956,694],[1062,694],[1168,694]]},"v2a":{"tag":"v2a","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[96,164],"off":[-0.3657,-1.5154],"res":92,"reel":"violins","xy":[[2,734],[1274,694],[1374,694],[1474,694],[2,866],[102,866],[202,866],[302,866],[402,866],[502,866],[602,866],[702,866],[802,866],[902,866],[1002,866],[1102,866],[1202,866],[1302,866],[1402,866],[1502,866],[2,1034],[102,1034],[202,1034],[302,1034],[402,1034]]},"v2b":{"tag":"v2b","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[89,164],"off":[-0.333,-1.5154],"res":92,"reel":"violins","xy":[[102,734],[502,1034],[596,1034],[690,1034],[784,1034],[878,1034],[972,1034],[1066,1034],[1160,1034],[1254,1034],[1348,1034],[1442,1034],[2,1202],[96,1202],[190,1202],[284,1202],[378,1202],[472,1202],[566,1202],[660,1202],[754,1202],[848,1202],[942,1202],[1036,1202],[1130,1202]]},"va1":{"tag":"va1","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[102,147],"off":[-0.4635,-1.3633],"res":92,"reel":"violins","xy":[[106,902],[626,1530],[732,1530],[838,1530],[944,1530],[1050,1530],[1156,1530],[1262,1530],[1368,1530],[1474,1530],[2,1690],[108,1690],[214,1690],[320,1690],[426,1690],[532,1690],[638,1690],[744,1690],[850,1690],[956,1690],[1062,1690],[1168,1690],[1274,1690],[1380,1690],[1486,1690]]},"va2":{"tag":"va2","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[99,156],"off":[-0.4309,-1.4502],"res":92,"reel":"violins","xy":[[332,734],[1224,1202],[1328,1202],[1432,1202],[2,1370],[106,1370],[210,1370],[314,1370],[418,1370],[522,1370],[626,1370],[730,1370],[834,1370],[938,1370],[1042,1370],[1146,1370],[1250,1370],[1354,1370],[1458,1370],[2,1530],[106,1530],[210,1530],[314,1530],[418,1530],[522,1530]]},"cb1":{"tag":"cb1","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[101,182],"off":[-0.7951,-1.6772],"res":94,"reel":"cellos","xy":[[802,328],[2,2],[108,2],[214,2],[320,2],[426,2],[532,2],[638,2],[744,2],[850,2],[956,2],[1062,2],[1168,2],[1274,2],[1380,2],[1486,2],[1592,2],[1698,2],[1804,2],[1910,2],[2016,2],[2122,2],[2228,2],[2334,2],[2440,2]]},"cb2":{"tag":"cb2","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[105,179],"off":[-0.8483,-1.6772],"res":94,"reel":"cellos","xy":[[908,328],[2546,2],[2,188],[112,188],[222,188],[332,188],[442,188],[552,188],[662,188],[772,188],[882,188],[992,188],[1102,188],[1212,188],[1322,188],[1432,188],[1542,188],[1652,188],[1762,188],[1872,188],[1982,188],[2092,188],[2202,188],[2312,188],[2422,188]]},"vc1":{"tag":"vc1","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[106,149],"off":[-0.7526,-1.3262],"res":94,"reel":"cellos","xy":[[916,734],[2532,188],[2,372],[112,372],[222,372],[332,372],[442,372],[552,372],[662,372],[772,372],[882,372],[992,372],[1102,372],[1212,372],[1322,372],[1432,372],[1542,372],[1652,372],[1762,372],[1872,372],[1982,372],[2092,372],[2202,372],[2312,372],[2422,372]]},"vc2":{"tag":"vc2","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[110,146],"off":[-0.7845,-1.2943],"res":94,"reel":"cellos","xy":[[212,902],[2532,372],[2,526],[116,526],[230,526],[344,526],[458,526],[572,526],[686,526],[800,526],[914,526],[1028,526],[1142,526],[1256,526],[1370,526],[1484,526],[1598,526],[1712,526],[1826,526],[1940,526],[2054,526],[2168,526],[2282,526],[2396,526],[2510,526]]},"vn":{"tag":"vn","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[130,221],"off":[-0.3635,-1.5221],"res":124,"reel":"concertino","xy":[[146,328],[2,2],[136,2],[270,2],[404,2],[538,2],[672,2],[806,2],[940,2],[1074,2],[1208,2],[1342,2],[1476,2],[2,228],[136,228],[270,228],[404,228],[538,228],[672,228],[806,228],[940,228],[1074,228],[1208,228],[1342,228],[1476,228]]},"vs":{"tag":"vs","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[130,196],"off":[-0.4578,-1.4144],"res":119,"reel":"concertino","xy":[[534,328],[2,454],[136,454],[270,454],[404,454],[538,454],[672,454],[806,454],[940,454],[1074,454],[1208,454],[1342,454],[1476,454],[2,654],[136,654],[270,654],[404,654],[538,654],[672,654],[806,654],[940,654],[1074,654],[1208,654],[1342,654],[1476,654]]},"cs":{"tag":"cs","poses":{"ready":[0,1],"lift":[1,3],"play":[4,15],"pluck":[19,6]},"sz":[129,191],"off":[-0.6858,-1.2852],"res":124,"reel":"concertino","xy":[[668,328],[2,854],[136,854],[270,854],[404,854],[538,854],[672,854],[806,854],[940,854],[1074,854],[1208,854],[1342,854],[1476,854],[2,1050],[136,1050],[270,1050],[404,1050],[538,1050],[672,1050],[806,1050],[940,1050],[1074,1050],[1208,1050],[1342,1050],[1476,1050]]},"pf":{"tag":"pf","poses":{"ready":[0,1],"play":[1,19]},"sz":[630,322],"off":[-0.2752,-1.3819],"res":189,"reel":"piano","xy":[[2,2],[2,2],[636,2],[1270,2],[1904,2],[2,328],[636,328],[1270,328],[1904,328],[2,654],[636,654],[1270,654],[1904,654],[2,980],[636,980],[1270,980],[1904,980],[2,1306],[636,1306],[1270,1306]]},"hp":{"tag":"hp","poses":{"ready":[0,1],"play":[1,12]},"sz":[139,221],"off":[-0.7529,-1.5409],"res":124,"reel":"strings","xy":[[2,328],[2,2],[146,2],[290,2],[434,2],[578,2],[722,2],[866,2],[1010,2],[1154,2],[1298,2],[1442,2],[1586,2]]},"ag":{"tag":"ag","poses":{"ready":[0,1],"play":[1,12]},"sz":[100,152],"off":[-0.3566,-1.3364],"res":94,"reel":"strings","xy":[[514,734],[1498,444],[1602,444],[1706,444],[2,610],[106,610],[210,610],[314,610],[418,610],[522,610],[626,610],[730,610],[834,610]]},"eg":{"tag":"eg","poses":{"ready":[0,1],"play":[1,12]},"sz":[100,149],"off":[-0.3992,-1.3045],"res":94,"reel":"strings","xy":[[2,902],[592,766],[696,766],[800,766],[904,766],[1008,766],[1112,766],[1216,766],[1320,766],[1424,766],[1528,766],[1632,766],[1736,766]]},"eb":{"tag":"eb","poses":{"ready":[0,1],"play":[1,12]},"sz":[113,149],"off":[-0.58,-1.3364],"res":94,"reel":"strings","xy":[[798,734],[938,610],[1056,610],[1174,610],[1292,610],[1410,610],[1528,610],[1646,610],[2,766],[120,766],[238,766],[356,766],[474,766]]},"box":{"tag":"box","poses":{"ready":[0,1],"play":[1,12]},"sz":[133,211],"off":[-0.4853,-1.432],"res":136,"reel":"strings","xy":[[280,328],[2,228],[140,228],[278,228],[416,228],[554,228],[692,228],[830,228],[968,228],[1106,228],[1244,228],[1382,228],[1520,228]]},"syn":{"tag":"syn","poses":{"ready":[0,1],"play":[1,12]},"sz":[132,161],"off":[-0.937,-1.3557],"res":94,"reel":"strings","xy":[[196,734],[1658,228],[2,444],[138,444],[274,444],[410,444],[546,444],[682,444],[818,444],[954,444],[1090,444],[1226,444],[1362,444]]},"fl":{"tag":"fl","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[83,138],"off":[-0.5183,-1.3172],"res":87,"reel":"flutes","xy":[[630,1056],[282,754],[370,754],[458,754],[546,754],[634,754],[722,754],[810,754],[898,754],[986,754],[1074,754],[1162,754],[1250,754],[2,898],[90,898],[178,898]]},"fl2":{"tag":"fl2","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[81,141],"off":[-0.4493,-1.3517],"res":87,"reel":"flutes","xy":[[314,1056],[722,316],[808,316],[894,316],[980,316],[1066,316],[1152,316],[1238,316],[2,462],[88,462],[174,462],[260,462],[346,462],[432,462],[518,462],[604,462]]},"pc":{"tag":"pc","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[77,141],"off":[-0.4023,-1.3517],"res":87,"reel":"flutes","xy":[[400,1056],[690,462],[772,462],[854,462],[936,462],[1018,462],[1100,462],[1182,462],[1264,462],[2,608],[84,608],[166,608],[248,608],[330,608],[412,608],[494,608]]},"ob":{"tag":"ob","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[68,142],"off":[-0.3563,-1.3632],"res":87,"reel":"flutes","xy":[[170,1056],[938,162],[1010,162],[1082,162],[1154,162],[1226,162],[2,316],[74,316],[146,316],[218,316],[290,316],[362,316],[434,316],[506,316],[578,316],[650,316]]},"cl":{"tag":"cl","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[67,136],"off":[-0.4368,-1.3172],"res":87,"reel":"flutes","xy":[[718,1056],[266,898],[338,898],[410,898],[482,898],[554,898],[626,898],[698,898],[770,898],[842,898],[914,898],[986,898],[1058,898],[1130,898],[1202,898],[1274,898]]},"cl2":{"tag":"cl2","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[66,139],"off":[-0.3908,-1.3517],"res":87,"reel":"flutes","xy":[[560,1056],[576,608],[646,608],[716,608],[786,608],[856,608],[926,608],[996,608],[1066,608],[1136,608],[1206,608],[1276,608],[2,754],[72,754],[142,754],[212,754]]},"bc":{"tag":"bc","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[68,150],"off":[-0.4149,-1.3517],"res":87,"reel":"flutes","xy":[[726,734],[1172,2],[1244,2],[2,162],[74,162],[146,162],[218,162],[290,162],[362,162],[434,162],[506,162],[578,162],[650,162],[722,162],[794,162],[866,162]]},"bn":{"tag":"bn","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[73,155],"off":[-0.4828,-1.5356],"res":87,"reel":"flutes","xy":[[436,734],[2,2],[80,2],[158,2],[236,2],[314,2],[392,2],[470,2],[548,2],[626,2],[704,2],[782,2],[860,2],[938,2],[1016,2],[1094,2]]},"hn":{"tag":"hn","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[78,145],"off":[-0.3636,-1.349],"res":89,"reel":"horns","xy":[[326,902],[434,158],[516,158],[598,158],[680,158],[762,158],[844,158],[926,158],[1008,158],[1090,158],[2,314],[84,314],[166,314],[248,314],[330,314],[412,314]]},"hn2":{"tag":"hn2","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[73,143],"off":[-0.3524,-1.3265],"res":89,"reel":"horns","xy":[[852,902],[926,612],[1004,612],[1082,612],[2,760],[80,760],[158,760],[236,760],[314,760],[392,760],[470,760],[548,760],[626,760],[704,760],[782,760],[860,760]]},"tp":{"tag":"tp","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[85,142],"off":[-0.573,-1.349],"res":89,"reel":"horns","xy":[[2,1056],[938,760],[1028,760],[2,908],[92,908],[182,908],[272,908],[362,908],[452,908],[542,908],[632,908],[722,908],[812,908],[902,908],[992,908],[1082,908]]},"tp2":{"tag":"tp2","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[80,143],"off":[-0.5281,-1.3602],"res":89,"reel":"horns","xy":[[768,902],[786,464],[870,464],[954,464],[1038,464],[2,612],[86,612],[170,612],[254,612],[338,612],[422,612],[506,612],[590,612],[674,612],[758,612],[842,612]]},"tb":{"tag":"tb","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[94,143],"off":[-0.6671,-1.3602],"res":89,"reel":"horns","xy":[[670,902],[494,314],[592,314],[690,314],[788,314],[886,314],[984,314],[1082,314],[2,464],[100,464],[198,464],[296,464],[394,464],[492,464],[590,464],[688,464]]},"tu":{"tag":"tu","poses":{"ready":[0,1],"lift":[1,3],"play":[4,12]},"sz":[103,151],"off":[-0.3299,-1.4164],"res":89,"reel":"horns","xy":[[618,734],[2,2],[110,2],[218,2],[326,2],[434,2],[542,2],[650,2],[758,2],[866,2],[974,2],[1082,2],[2,158],[110,158],[218,158],[326,158]]},"dr":{"tag":"dr","poses":{"ready":[0,1],"play":[1,12],"alt":[13,12]},"sz":[134,176],"off":[-1.0405,-1.6839],"res":84,"reel":"drums","xy":[[2,554],[2,2],[140,2],[278,2],[416,2],[554,2],[692,2],[830,2],[2,182],[140,182],[278,182],[416,182],[554,182],[692,182],[830,182],[2,362],[140,362],[278,362],[416,362],[554,362],[692,362],[830,362],[2,542],[140,542],[278,542]]},"ti":{"tag":"ti","poses":{"ready":[0,1],"play":[1,12]},"sz":[118,143],"off":[-0.7024,-1.3267],"res":84,"reel":"drums","xy":[[548,902],[422,1340],[544,1340],[666,1340],[788,1340],[2,1488],[124,1488],[246,1488],[368,1488],[490,1488],[612,1488],[734,1488],[856,1488]]},"kit":{"tag":"kit","poses":{"ready":[0,1],"play":[1,12],"alt":[13,12]},"sz":[135,144],"off":[-0.5859,-1.3386],"res":84,"reel":"drums","xy":[[408,902],[2,896],[142,896],[282,896],[422,896],[562,896],[702,896],[842,896],[2,1044],[142,1044],[282,1044],[422,1044],[562,1044],[702,1044],[842,1044],[2,1192],[142,1192],[282,1192],[422,1192],[562,1192],[702,1192],[842,1192],[2,1340],[142,1340],[282,1340]]},"cy":{"tag":"cy","poses":{"ready":[0,1],"play":[1,12]},"sz":[115,169],"off":[-0.8098,-1.672],"res":84,"reel":"drums","xy":[[462,554],[416,542],[536,542],[656,542],[776,542],[2,722],[122,722],[242,722],[362,722],[482,722],[602,722],[722,722],[842,722]]},"ma":{"tag":"ma","poses":{"ready":[0,1],"play":[1,12]},"sz":[169,174],"off":[-0.867,-1.6922],"res":81,"reel":"mallets","xy":[[140,554],[118,204],[292,204],[466,204],[640,204],[814,204],[988,204],[1162,204],[2,406],[176,406],[350,406],[524,406],[698,406]]},"gl":{"tag":"gl","poses":{"ready":[0,1],"play":[1,12]},"sz":[103,169],"off":[-0.7037,-1.6922],"res":81,"reel":"mallets","xy":[[582,554],[2,762],[110,762],[218,762],[326,762],[434,762],[542,762],[650,762],[758,762],[866,762],[974,762],[1082,762],[1190,762]]},"vb":{"tag":"vb","poses":{"ready":[0,1],"play":[1,12]},"sz":[144,174],"off":[-1.1636,-1.6922],"res":81,"reel":"mallets","xy":[[314,554],[872,406],[1020,406],[1168,406],[2,584],[150,584],[298,584],[446,584],[594,584],[742,584],[890,584],[1038,584],[1186,584]]},"bell":{"tag":"bell","poses":{"ready":[0,1],"play":[1,12]},"sz":[112,197],"off":[-0.2114,-2.0626],"res":81,"reel":"mallets","xy":[[418,328],[2,2],[118,2],[234,2],[350,2],[466,2],[582,2],[698,2],[814,2],[930,2],[1046,2],[1162,2],[2,204]]},"song":{"tag":"song","poses":{"ready":[0,1],"play":[1,12]},"sz":[101,235],"off":[-0.4032,-1.6671],"res":124,"reel":"voices","xy":[[800,2],[2,2],[108,2],[214,2],[320,2],[426,2],[532,2],[638,2],[744,2],[850,2],[956,2],[1062,2],[1168,2]]},"chor0":{"tag":"chor0","poses":{"ready":[0,1],"play":[1,12]},"sz":[68,142],"off":[-0.4286,-1.6991],"res":77,"reel":"voices","xy":[[242,1056],[626,390],[698,390],[770,390],[842,390],[914,390],[986,390],[1058,390],[1130,390],[1202,390],[2,536],[74,536],[146,536]]},"chor1":{"tag":"chor1","poses":{"ready":[0,1],"play":[1,12]},"sz":[74,142],"off":[-0.4805,-1.7121],"res":77,"reel":"voices","xy":[[92,1056],[890,242],[968,242],[1046,242],[1124,242],[2,390],[80,390],[158,390],[236,390],[314,390],[392,390],[470,390],[548,390]]},"chor2":{"tag":"chor2","poses":{"ready":[0,1],"play":[1,12]},"sz":[69,143],"off":[-0.4545,-1.725],"res":77,"reel":"voices","xy":[[930,902],[2,242],[76,242],[150,242],[224,242],[298,242],[372,242],[446,242],[520,242],[594,242],[668,242],[742,242],[816,242]]},"chor3":{"tag":"chor3","poses":{"ready":[0,1],"play":[1,12]},"sz":[74,141],"off":[-0.4935,-1.7121],"res":77,"reel":"voices","xy":[[482,1056],[218,536],[296,536],[374,536],[452,536],[530,536],[608,536],[686,536],[764,536],[842,536],[920,536],[998,536],[1076,536]]},"standL":{"tag":"standL","poses":{"play":[0,1]},"sz":[40,75],"off":[-0.3,-0.9443],"res":70,"reel":"music","xy":[[838,1056]]},"standR":{"tag":"standR","poses":{"play":[0,1]},"sz":[41,72],"off":[-0.2857,-0.9443],"res":70,"reel":"music","xy":[[882,1056]]},"standM":{"tag":"standM","poses":{"play":[0,1]},"sz":[40,71],"off":[-0.2857,-0.9014],"res":70,"reel":"music","xy":[[928,1056]]},"desk":{"tag":"desk","poses":{"play":[0,1]},"sz":[43,103],"off":[-0.275,-1.18],"res":80,"reel":"music","xy":[[790,1056]]}},"batches":{"baton":"stage-baton-18918bb8.webp","violins":"stage-violins-b42d7987.webp","cellos":"stage-cellos-cdf432c4.webp","concertino":"stage-concertino-404250c3.webp","piano":"stage-piano-2db7324d.webp","strings":"stage-strings-27b04722.webp","flutes":"stage-flutes-51d1ab98.webp","horns":"stage-horns-fd71f955.webp","drums":"stage-drums-70f7b67b.webp","mallets":"stage-mallets-a4df7ae0.webp","voices":"stage-voices-cf08fc23.webp","tutti":"stage-tutti-bf922b8b.webp"}},motion={"file":"motion-2a42d00a.bin","bytes":103440,"cues":66514},isWinter=false,catalog=isWinter?S.instruments:S.desks;
+ const floor=$('floor'),face=$('musicians'),switcher=$('castView'),label=$('artistName'),reset=$('houseView'),notice=$('houseStatus'),layer=face.getContext('2d',{alpha:false});
+ const fixed=matchMedia('(prefers-reduced-motion:reduce)'),textures={},jobs=new Set(),failed=new Map(),players=new Map();
+ const aliases={v1:['v1a','v1b','v1c'],v2:['v2a','v2b'],va:['va1','va2'],vc:['vc1','vc2'],cb:['cb1','cb2'],hn:['hn','hn2'],tp:['tp','tp2'],cl:['cl','cl2'],fl:['fl','fl2'],choir:['chor0','chor1','chor2','chor3']};
+ const sym=new Set(['v1','v2','va','vc','cb','vn','vs','cs']);
+ const beatParts=new Set(['ma','vb','ti','gl','dr','kit','cy','bell','pf','syn','eg','ag','eb','hp','box']);
+ const noteName=id=>id==='cond'?'指挥':catalog[id]?.[0]||'';
+ let mode=true,tracking='',hot='',held=-1,seq='',current,selected,focusStamp='',hitboxes=[],layout=[],clockData=false,cinema='',pictureKey='',forceFrame=true,revision=1,failedBase=false;
+ const backdrop=document.createElement('canvas'),painter=backdrop.getContext('2d',{alpha:false});
+ const idle=()=>{if(ui.ready){forceFrame=true;refresh()}};
+ function failPlate(){
+  failedBase=true;mode=false;setView(false);notice.hidden=false;notice.textContent='舞台未载入 · 正在显示座席';setTimeout(()=>notice.hidden=true,3800)
+ }
+ function load(id){
+  if(jobs.has(id)||textures[id]||performance.now()<(failed.get(id)||0))return;
+  jobs.add(id);const pic=new Image();pic.decoding='async';
+  pic.fetchPriority=id==='house'||id==='tutti'?'auto':'low';
+  const src=id==='house'?'house-rewrite.webp':pack.batches[id];let tries=0;
+  pic.onload=()=>{jobs.delete(id);textures[id]=pic;revision++;idle()};
+  pic.onerror=()=>{if(tries++<1){setTimeout(()=>{pic.src=src+'?retry=1'},780);return}
+   jobs.delete(id);failed.set(id,performance.now()+12000);
+   if(id==='house'||id==='tutti')failPlate()
+  };
+  pic.src=src;
+ }
+ async function cues(){
+  try{
+   const body=await getAsset(motion.file,motion.bytes,null,'low');
+   const stream=new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'));
+   const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+   let off=0,sum=0;
+   function read(){
+    let n=0,k=0;
+    for(;;){
+     if(off>=bytes.length||k>28)throw Error('cue');
+     let ch=bytes[off++];n|=(ch&127)<<k;if(ch<128)return n;k+=7
+    }
+   }
+   const mappings=[];
+   for(const d of Object.values(S.docs)){
+    let byPart={};
+    for(const id of d.parts){
+     const n=read();sum+=n;if(n>motion.cues)throw Error('size');
+     const a=new Uint32Array(n*3);let last=0;
+     for(let i=0;i<n;i++){last+=read()*5;const value=read();
+      a[i*3]=last;a[i*3+1]=(value>>2)*5;a[i*3+2]=value&3}
+     byPart[id]=a
+    }
+    mappings.push([d,byPart])
+   }
+   if(off!==bytes.length||sum!==motion.cues)throw Error('timing');
+   for(const [d,map] of mappings)d.gestures=map;
+   clockData=true;idle()
+  }catch{clockData=false}
+ }
+ function setView(on){
+  mode=on;view.hover='';hot='';tracking='';held=-1;focusStamp='';reset.hidden=label.hidden=true;
+  switcher.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String((i===0)===mode)));
+  if(isWinter)$('seatTip').hidden=true;
+  if(on){failedBase=false;failed.delete('tutti');failed.delete('house');load('house');load('tutti')}
+  floor.classList.toggle('withPlayers',on&&!!textures.tutti&&!!textures.house);
+  notice.hidden=!on||!!(textures.tutti&&textures.house);
+  if(on)notice.textContent='正在布置舞台…';
+  pictureKey='';idle()
+ }
+ function turnTo(id,index=-1){
+  tracking=id;held=index;hot='';view.hover='';
+  if(isWinter)focusDesk(id==='cond'?'':id);
+  else view.focus=id==='cond'?'':id;
+  focusStamp=view.focus;pictureKey='';label.hidden=true;idle();
+ }
+ function arrange(d){
+  if(players.has(d.id))return players.get(d.id);
+  const people=[],all=d.parts,have=id=>all.includes(id),size=all.length;
+  function at(id,x,y,i=0,scale=1){
+   const tag=aliases[id]?.[i%aliases[id].length]||id;
+   const a=pack.atlas[tag];if(!a)return;
+   people.push({id,x,y,i,tag,a,scale,ix:all.indexOf(id),prop:id.startsWith('stand')||id==='desk',n:people.length});
+  }
+  const piano=have('pf'),only=size===1,small=size<=5;
+  if(small){
+   const others=all.filter(k=>k!=='pf');
+   let left=piano?-((3.55+others.length*1.34)*.5)+.33:-(others.length-1)*.76;
+   if(piano){at('pf',left,.471);left+=3.56}
+   for(let i=0;i<others.length;i++){
+    let key=others[i],x=left+i*(piano?1.34:1.52);
+    at(key,x-((key==='vn'||key==='vs')?.22:0),.6+.22*cosArc(i,others.length));
+   }
+  }else{
+   // The seven depths correspond to the raked maple platforms in the plate.
+   const group=(list,y,limit,space,gap=.35)=>{
+    let l=list.filter(([key])=>have(key));if(!l.length)return;
+    const width=l.reduce((a,[id,num,w])=>a+num*(w||space),0)+gap*(l.length-1);
+    const factor=Math.min(1,limit/width);
+    let x=-width*factor*.5;
+    for(let [id,num,w] of l){
+     let step=(w||space)*factor;
+     for(let j=0;j<num;j++){
+      let pos=x+step*.5;
+      if(id==='kit'&&l.length>1)pos+=.25;if(id==='bell')pos-=.45;if(id==='dr')pos+=.22;if(id==='tu')pos-=.2;
+      if(['vc','cb','hp'].includes(id))pos+=.135;
+      at(id,pos,y-.236*(pos/8)**2+(j%2)*.044,j);
+      x+=step
+     }x+=gap*factor;
+    }
+   };
+   group([['bell',1,1.65],['ma',1,2.04],['gl',1,1.34],['ti',1,1.63],['vb',1,1.82],['dr',1,1.41],['cy',1,1.51],['kit',1,1.84]],5.976,16.38,1.5,size<22?1.435:.481);
+   group([['eg',1,1.51],['eb',1,1.5],['choir',6,.778],['ag',1,1.49],['syn',1,1.73]],5.112,15.7,1.38,.95);
+   group([['hn',4],['tp',3],['tb',3],['tu',1,1.43]],4.266,14.34,1.116,.744);
+   group([['hp',1,1.45],['pc',1],['fl',2],['ob',1],['cl',2],['bc',1],['bn',1],['cb',3,1.169]],3.423,15.65,1.15,.541);
+   const divs=['v1','v2','va','vc'].filter(have);
+   for(let row=0;row<2;row++){
+    const cnt=divs.length>2?4:5,sep=divs.length>3?.954:1.095;
+    let space=divs.length*(cnt*sep+.372)-.372;
+    for(const [s,id] of divs.entries()){
+     for(let i=0;i<cnt;i++){
+      if(row===1&&divs.length===4&&i===3)continue;
+      let x=-space*.5+s*(cnt*sep+.372)+(i+.5+row*.5)*sep;
+      if(id==='vc')x+=.19;
+      let y=1.837+row*.833-.257*(x/8)**2;
+      at(id,x,y,row*cnt+i);
+      if(!row&&i%2===0)at(x<0?'standL':'standR',x+.514,y-.212,0,.91);
+     }
+    }
+   }
+   const solos=['vn','vs','cs','song','box'].filter(have);
+   if(piano)at('pf',solos.length>=4?-5.992:-4.568,.731);
+   let start=piano?.983:-Math.max(1.5,solos.length*.746);
+   for(let j=0;j<solos.length;j++){
+    let x=start+j*(piano?1.275:1.5);if(!piano&&x>-.69)x+=1.24;
+    at(solos[j],x,.692+(j%2)*.094)
+   }
+   at('desk',0,.224);at('cond',0,-.107);
+  }
+  people.sort((a,b)=>b.y-a.y);
+  let l=40,r=-40,bottom=0,top=0;
+  for(let o of people){
+   const [dx,dy]=o.a.off,sw=o.a.sz[0]/o.a.res,sh=o.a.sz[1]/o.a.res;
+   l=Math.min(l,o.x+dx);r=Math.max(r,o.x+dx+sw);top=Math.max(top,o.y-dy);bottom=Math.min(bottom,o.y-dy-sh);
+  }
+  const plan={people,l,r,top,bottom,only,small};players.set(d.id,plan);return plan;
+ }
+ function cosArc(i,n){return n<2?0:Math.sin(i*Math.PI/(n-1))}
+ function framing(plan,aspect,target){
+  let width,height,x,y;
+  if(target){
+   let a=target.a;const key=target.id,sz=a.sz;
+   width=key==='pf'?4.59:key==='cond'?4.46:key==='song'?3.75:3.966;
+   height=key==='cond'?3.41:2.871;
+   x=target.x+(key==='pf'?.954:key==='cond'?0:a.off[0]+sz[0]/(2*a.res));
+   y=target.y+(key==='cond'?1.028:key==='pf'?.67:-a.off[1]-sz[1]/(2*a.res)+.085)
+  }else if(plan.small){
+   width=Math.max(4.49,plan.r-plan.l+.86);height=Math.max(2.986,plan.top-plan.bottom+.81);
+   x=(plan.l+plan.r)/2;y=(plan.top+plan.bottom)/2+.103;
+  }else{
+   width=Math.max(12.85,2*Math.max(plan.r,-plan.l)+.586);height=Math.max(8.21,plan.top-plan.bottom+.742);
+   x=0;y=(plan.top+plan.bottom)*.5+.1;
+  }
+  let z=Math.max(width,height*aspect);return {x,y,w:z,h:z/aspect}
+ }
+ function ellipse(c,x,y,r,h,col,strength){
+  if(!(r>0&&h>0&&strength>0))return;
+  c.save();c.translate(x,y);c.scale(r,h);c.globalAlpha*=clamp(strength,0,1);
+  let q=c.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,col);q.addColorStop(.44,col+'97');q.addColorStop(1,col+'00');
+  c.fillStyle=q;c.fillRect(-1,-1,2,2);c.restore()
+ }
+ function house(c,plan,cam,w,h,scale,target){
+  c.setTransform(1,0,0,1,0,0);
+  c.fillStyle=isWinter?'#070d19':'#071718';c.fillRect(0,0,w,h);
+  c.setTransform(scale,0,0,scale,w*.5-cam.x*scale,h*.5+cam.y*scale);
+  c.imageSmoothingQuality='high';
+  c.drawImage(textures.house,-12,-11,24,14);
+  let u=c.createLinearGradient(0,-10,0,2);
+  for(const [f,a] of [[0,.23],[.14,.39],[.49,.43],[.86,.265],[1,.565]])u.addColorStop(f,(isWinter?'rgba(13,19,44,':'rgba(6,35,33,')+a+')');
+  c.fillStyle=u;c.fillRect(-12,-11,24,14);
+  let c1=c.createRadialGradient(0,-3.15,2.03,0,-3.15,10.31);
+  c1.addColorStop(0,'#180c1524');c1.addColorStop(.57,'#1f11182a');c1.addColorStop(1,isWinter?'#060a1cca':'#031411c7');
+  c.fillStyle=c1;c.fillRect(-12,-11,24,14);
+  if(plan.small)ellipse(c,cam.x,-.486,3.5,1.935,'#ffcf88',.456);
+  for(const {id,x,y,prop} of plan.people){
+   let pf=id==='pf',sw=pf?1.985:prop?.362:.668;
+   ellipse(c,x+(pf?1.186:0),-y+.083,sw,.263,'#1c0d10',prop?.43:.827);
+   ellipse(c,x,-y,.42,.132,'#160b12',.697);
+   if(pf){ellipse(c,x+2.87,-y+.028,.401,.126,'#180d16',.79);ellipse(c,x+.534,-y+.183,.45,.193,'#180d16',.756)}
+  }
+  c.setTransform(1,0,0,1,0,0);
+  let grad=c.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'#040c1d6a');grad.addColorStop(.25,'#060d1800');grad.addColorStop(.72,'#080c1100');grad.addColorStop(1,'#0b0c1682');
+  c.fillStyle=grad;c.fillRect(0,0,w,h)
+ }
+ function pulse(loc){
+  let ts=loc.b[8],t=loc.t,j=near(ts,t,x=>x);
+  if(ts.length<2)return [0,0];
+  j=Math.min(j,ts.length-2);return [clamp((t-ts[j])/Math.max(1,ts[j+1]-ts[j]),0,.9999),j%2];
+ }
+ function level(d,t,i){
+  if(i<0)return 0;
+  if(isWinter)return Math.min(1,lightAt(d,t,i));
+  const val=d.meter[clamp(Math.floor(t/50),0,d.meter.length/d.parts.length-1)*d.parts.length+i];
+  return clamp(val/(d.maxima[i]||1),0,1)
+ }
+ function gesture(d,id,t,q){
+  const notes=d.gestures?.[id],s=sym.has(id);
+  if(!notes?.length){
+   if(q<.004)return null;
+   return ['play',s?.5-.47*Math.cos(t*.0065):(t*.00123)%1,q]
+  }
+  let a=0,b=notes.length/3;
+  while(a<b){let m=(a+b)>>1;if(notes[m*3]<=t)a=m+1;else b=m}
+  const i=(a-1)*3,pre=s?205:beatParts.has(id)?95:279;
+  const next=notes[i+3]??1e12,dt=i<0?1e12:t-notes[i],dur=i<0?0:notes[i+1],art=notes[i+2],tail=Math.max(0,dt-dur);
+  let gap=next-t;
+  if(i<0||tail>129&&gap>0&&next-notes[i]-dur>290){
+   if(gap<pre){return [s||!beatParts.has(id)?'lift':'play',s||!beatParts.has(id)?1-gap/pre:0.98-gap/pre*.29,0]}
+   if(tail<363&&!beatParts.has(id))return ['lift',1-(tail-129)/234,0];
+   return null
+  }
+  const timeToNext=next-notes[i],hold=Math.max(45,Math.min(timeToNext,dur));
+  if(s){
+   if(art===1)return ['pluck',clamp(dt/Math.min(297,Math.max(105,timeToNext)),0,.99),q];
+   let travel=Math.max(1,Math.ceil(hold/1460)),x=clamp(dt*Math.max(1,travel)/hold,0,travel);
+   let progress=art===3?.26+.454*(x%1):x-Math.floor(x);
+   if(x===travel)progress=art===3?.71:1;
+   if((a-1+Math.min(travel-1,Math.floor(x)))%2)progress=1-progress;
+   return ['play',clamp(.042+progress*.916,0,.999),q]
+  }
+  if(beatParts.has(id)){
+   if(['pf','syn','eg','ag','eb','hp'].includes(id)){
+    let x=clamp(dt/Math.min(512,Math.max(124,timeToNext)),0,1);
+    return ['play',((a-1+x)*.25)%1,q]
+   }
+   if(id==='box')return ['play',(t/1240)%1,q];
+   let frac=clamp(dt/Math.min(349,Math.max(90,timeToNext)),0,1);
+   return [art===2?'alt':'play',id==='dr'?((frac*.865+.018)%1):((a-1+frac)*.5)%1,q];
+  }
+  return ['play',(t/(id==='song'?2980:id==='choir'?3650:1860))%1,q]
+ }
+
+ function draw(loc){
+  if(!mode||!view.hasStage||!textures.house||!textures.tutti||!floor.clientWidth||!floor.clientHeight)return false;
+  const {d,t,r}=loc;
+  if(seq!==d.id){
+   seq=d.id;current=arrange(d);layout=current.people;hot='';
+   if(tracking&&!layout.some(o=>o.id===tracking)){tracking='';held=-1}
+   if(held!==-1)held=-1;
+   revision++;forceFrame=true;
+  }
+  if(focusStamp!==view.focus){
+   focusStamp=view.focus;tracking=layout.some(o=>o.id===view.focus)?view.focus:'';held=-1;forceFrame=true
+  }
+  let target=tracking&&(layout.find(o=>o.id===tracking&&o.n===held)||layout.find(o=>o.id===tracking));
+  if(!target)tracking='';
+  let cw=floor.clientWidth,ch=floor.clientHeight;
+  const dp=clamp(Math.max(1180/cw,devicePixelRatio),1,Math.min(2.5,Math.max(1,2380/cw)));
+  let w=Math.round(cw*dp),h=Math.round(ch*dp),tick=Math.floor(t/(fixed.matches?90:36));
+  const key=[d.id,w,h,tracking,held,revision].join('/');
+  const live=tick+'|'+key+'|'+hot;
+  if(!forceFrame&&live===cinema)return true;
+  forceFrame=false;cinema=live;
+  if(!floor.classList.contains('withPlayers'))floor.classList.add('withPlayers');
+  notice.hidden=true;reset.hidden=!target;
+  if(target)reset.textContent=noteName(tracking)+'　·　返回全景';
+  const cam=framing(current,w/h,target),z=w/cam.w;
+  if(pictureKey!==key){
+   if(face.width!==w||face.height!==h){face.width=w;face.height=h;backdrop.width=w;backdrop.height=h}
+   house(painter,current,cam,w,h,z,target);
+   const gw=Math.min(w,23.98*z),gh=Math.min(h,13.98*z);
+   // Feather wide or tall viewports into the hall.
+   if(gw<w||gh<h){
+    const fill=(x1,y1,x2,y2)=>{
+     const f=painter.createLinearGradient(x1,y1,x2,y2);f.addColorStop(0,isWinter?'#070d19':'#071718');f.addColorStop(1,'#0c101600');
+     painter.fillStyle=f;
+     const l=x1===x2?0:x1<x2?0:x2,b=y1===y2?0:y1<y2?0:y2;
+     painter.fillRect(l,b,x1===x2?w:x1<x2?x2:w-x2,y1===y2?h:y1<y2?y2:h-y2)
+    };
+    const x=w/2-cam.x*z,y=h/2+cam.y*z;
+    if(gw<w){fill(x-z*11.83,0,x-z*9.72,0);fill(x+z*11.83,0,x+z*9.72,0)}
+    if(gh<h){fill(0,y-z*10.92,0,y-z*8.74);fill(0,y+z*2.98,0,y+z*1.5)}
+   }
+   pictureKey=key;
+  }
+  layer.setTransform(1,0,0,1,0,0);layer.drawImage(backdrop,0,0);
+  layer.setTransform(z,0,0,z,w*.5-cam.x*z,h*.5+cam.y*z);
+  layer.imageSmoothingEnabled=true;layer.imageSmoothingQuality='low';
+  let energies={},voices=0,peak=0,collected=new Set(),soloFrame=null;
+  const beat=pulse(loc);
+  for(let i=0;i<d.parts.length;i++){
+   let id=d.parts[i],lev=level(d,t,i);
+   if(lev>.002)voices++;
+   peak=Math.max(peak,lev);
+   energies[id]=[lev,gesture(d,id,t,lev)];
+  }
+  const done=t>=(d.ms||r.t*40)-1;
+  hitboxes=[];
+  for(let o of layout){
+   let {x,y,id,a,tag,i,scale}=o;
+   let cond=id==='cond',active=energies[id],q=active?.[0]??0;
+   if(!o.prop&&!textures[a.reel]&&(audio.live||!navigator.connection?.saveData))collected.add(a.reel);
+   let gestureNow=active?.[1];
+   if(cond&&!done&&peak>.002)gestureNow=[peak<.276?'quiet':beat[1]?'left':'play',beat[0],peak];
+   if(done)gestureNow=null;
+   let frame=0,img=textures.tutti,highlight=(hot===id||tracking===id);
+   if(gestureNow&&!fixed.matches&&textures[a.reel]){
+    let [type,frac]=gestureNow,pose=a.poses[type]||a.poses.play;
+    if(type==='lift'&&!a.poses.lift)pose=frac<.45?a.poses.ready:a.poses.play;
+    if(pose){
+     if(!sym.has(id)&&id!=='cond'&&type==='play'&&i)frac=(frac+i*.078)%1;
+     frame=pose[0]+Math.min(pose[1]-1,Math.floor(Math.max(0,frac)*pose[1]));
+     if(frame)img=textures[a.reel]
+    }
+   }
+   let [sw,sh]=a.sz,[u,v]=a.xy[frame]||a.xy[0],dx=x+a.off[0]*scale,dy=-y+a.off[1]*scale,dw=sw*scale/a.res,dh=sh*scale/a.res;
+   if((dx-cam.x)*z>w/2||(dx+dw-cam.x)*z< -w/2||(dy+cam.y)*z>h/2||(dy+dh+cam.y)*z< -h/2)continue;
+   if(!o.prop){
+    let bodyX=x+(id==='pf'?.083:0),bodyY=-y-(id==='cond'||id==='song'||id==='choir'?.952:.761);
+    if(q>.01||highlight){
+     ellipse(layer,bodyX,bodyY,.924,1.074,'#ffc881',highlight?.704:.08+.51*Math.sqrt(q));
+     ellipse(layer,bodyX,-y+.016,.715,.151,'#ffd180',highlight?.89:.45*Math.sqrt(q));
+    }
+    let ax=(bodyX-cam.x)*z+w*.5,ay=(bodyY+cam.y)*z+h*.5;
+    hitboxes.push({id,x:ax,y:ay,dx:(dx-cam.x)*z+w*.5,dy:(dy+cam.y)*z+h*.5,dw:dw*z,dh:dh*z,n:o.n});
+   }
+   // Keep the performers opaque. Resting chairs sit in the cool spill.
+   if(target===o)soloFrame=[img,u,v,sw,sh,dx,dy,dw,dh];
+   layer.drawImage(img,u,v,sw,sh,dx,dy,dw,dh);layer.globalAlpha=1;
+   if(!o.prop&&!cond&&(q>.008||highlight)){
+    let light=highlight?'#ffe7af':isWinter?catalog[id][2]:'#ffe3a4';
+    let ax=x+(id==='pf'?.096:0),ay=-y+.177;
+    ellipse(layer,ax,ay,.34,.084,light,highlight?.99:Math.min(.94,.16+q));
+    layer.fillStyle=light;layer.globalAlpha=highlight?1:Math.min(.97,.31+q);
+    layer.beginPath();layer.ellipse(ax,ay,.092+.089*q,clamp(1.06/z,.012,.035),0,0,2*Math.PI);layer.fill();layer.globalAlpha=1;
+   }
+  }
+  if(soloFrame){
+   layer.fillStyle='#05091b63';layer.fillRect(cam.x-cam.w/2,-cam.y-cam.h/2,cam.w,cam.h);
+   ellipse(layer,target.x+(target.id==='pf'?.655:0),-target.y+.026,target.id==='pf'?2.41:1.56,.645,'#ffd28c',.434);
+   layer.drawImage(...soloFrame);
+  }
+  layer.resetTransform();
+  for(const key of collected)load(key);
+  if(isWinter){
+   setText('activeCount',voices+' / '+d.parts.length+' 声部');
+   if(view.focus&&d.parts.includes(view.focus))plotTrail(loc);
+  }else{
+   setText('activeCount',String(voices));$('active').classList.toggle('live',voices>0);
+   const seat=hot||view.focus;
+   $('seatInfo').classList.toggle('chosen',!!seat&&seat!=='cond');
+   if(seat&&seat!=='cond'){
+    const j=d.parts.indexOf(seat),raw=j<0?0:energy(d,t)[j];
+    setText('seatName',noteName(seat));setText('dbValue',raw?(raw*.5-78).toFixed(1)+' dBFS':'— dBFS');
+    $('dbBar').firstElementChild.style.width=100*raw/156+'%'
+   }else setText('seatName','点选乐手看近景')
+  }
+  return true
+ }
+ function paint(loc){
+  try{return draw(loc)}catch(err){console.warn('舞台切回座席',err);failPlate();return false}
+ }
+ function hit(e){
+  let r=face.getBoundingClientRect(),x=(e.clientX-r.left)*face.width/r.width,y=(e.clientY-r.top)*face.height/r.height;
+  let best,dist=Infinity;
+  for(const a of hitboxes){
+   if(x<a.dx-3||x>a.dx+a.dw+3||y<a.dy-3||y>a.dy+a.dh+3)continue;
+   let s=((x-a.x)/(a.dw*.5))**2+((y-a.y)/(a.dh*.53))**2;
+   if(s<dist){best=a;dist=s}
+  }return best
+ }
+ face.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'||tracking)return;
+  const a=hit(e);hot=a?.id||'';label.hidden=!a;
+  face.style.cursor=a?'zoom-in':'default';
+  if(a){
+   label.textContent=noteName(hot);
+   label.style.left=clamp(a.x/face.width*face.clientWidth,label.offsetWidth/2+4,face.clientWidth-label.offsetWidth/2-4)+'px';
+   label.style.top=Math.max(2,a.dy/face.height*face.clientHeight-label.offsetHeight-3)+'px'
+  }
+  if(selected!==hot){selected=hot;idle()}
+ });
+ face.addEventListener('pointerleave',()=>{hot='';selected='';label.hidden=true;idle()});
+ face.addEventListener('click',e=>{const a=hit(e);if(tracking)turnTo('');else if(a)turnTo(a.id,a.n)});
+ reset.onclick=()=>turnTo('');
+ $('realPlayers').onclick=()=>setView(true);
+ $('diagram').onclick=()=>setView(false);
+ fixed.addEventListener?.('change',idle);
+ function init(){
+  setView(true);cues();
+  if(isWinter&&!wide.matches)mobileTab(true);
+  if(new URLSearchParams(location.search).get('stage')==='1'){
+   if(isWinter)zoom('stage');else setMode('stageOnly')
+  }
+ }
+ return {paint,init};
+})();
+
 await startHall();
+ensemble.init();
 
 entry.hidden=true;
 }
