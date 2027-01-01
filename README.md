@@ -13,7 +13,9 @@
 
 [放大舞台](https://linxialulu-hub.github.io/rewrite-concert/?stage=1)　·　[纯器乐版舞台](https://linxialulu-hub.github.io/rewrite-concert/?stage=1#instrumental)
 
-「舞台」按各声部的演奏时刻和分轨电平驱动虚拟乐手。点乐手看近景，再点画面返回全景。「座席」可以单独查看声部。动作是演奏示意，开启系统减少动态效果后仅保留灯光变化。
+[自动导播](https://linxialulu-hub.github.io/rewrite-concert/?stage=1&camera=director)　·　[指挥机位](https://linxialulu-hub.github.io/rewrite-concert/?stage=1&camera=cond)　·　[《恋文》小提琴独奏](https://linxialulu-hub.github.io/rewrite-concert/?stage=1&camera=vn&piece=letterI&offset=58#instrumental)
+
+点舞台上的乐手，或从「特写」选声部，就能看手指和乐器的动作。点「换机位」切换视角，点「指挥」看预备、挥拍与收束。选择「自动导播」，镜头会跟随乐句切换。指法与动作由乐谱推算。设备不支持三维图形时显示动作图。
 
 点击播放即可入场。两版可在演奏中切换，播放器会对齐相应的乐句。点击节目或谱面上的小节，可以从那里听起。选择「静听」可暂时隐藏谱面与座席。
 
@@ -26,4 +28,8 @@
 [另一场演出 · 在魔法消失之前 · 魔法使之夜](https://linxialulu-hub.github.io/mahoyo-concert/)
 
 
-虚拟乐手采用 Blender 制作，人物头部使用 [MakeHuman / MPFB 的 CC0 基础网格](https://static.makehumancommunity.org/about/license.html)。人物均为虚构。网页以预渲染姿态演示声部进出，手指动作未逐音复原。
+## 虚拟乐团
+
+全景采用 Blender 渲染的乐手和随总谱挥拍的指挥。乐器特写由 Three.js 实时绘制，使用 [MakeHuman / MPFB 的 CC0 人体网格](https://static.makehumancommunity.org/about/license.html) 建模。人物均为虚构。手机与电脑均可使用，开启系统减少动态效果可抑制连续手势。
+
+演奏动作使用该版本的演奏时刻、拍号和技法。弦乐按弦、换把和运弓，键盘双手指序，以及管乐和打击的机械动作由程序推断。同一乐句往往有多种合理的演奏方法。此处以舞台观赏为目的，部分替代指法、踏板、运气和多声部细节已简化。录音和跟谱均沿用原版本。
