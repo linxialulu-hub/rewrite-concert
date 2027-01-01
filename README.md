@@ -15,7 +15,7 @@
 
 [自动导播](https://linxialulu-hub.github.io/rewrite-concert/?stage=1&camera=director)　·　[指挥机位](https://linxialulu-hub.github.io/rewrite-concert/?stage=1&camera=cond)　·　[《恋文》小提琴独奏](https://linxialulu-hub.github.io/rewrite-concert/?stage=1&camera=vn&piece=letterI&offset=58#instrumental)
 
-点舞台上的乐手，或从「特写」选声部，就能看手指和乐器的动作。点「换机位」切换视角，点「指挥」看预备、挥拍与收束。选择「自动导播」，镜头会跟随乐句切换。指法与动作由乐谱推算。设备不支持三维图形时显示动作图。
+整场共用一张座位表。独奏时，其他乐手留在原位休止。点乐手或从「特写」选声部，可以看指法，点「看乐手」观察全身动作。「换机位」切换视角，「自动导播」跟随乐句切换。「指挥」展示预备、挥拍和收束。动作与指法由乐谱推算。设备不支持三维图形时显示动作图。
 
 点击播放即可入场。两版可在演奏中切换，播放器会对齐相应的乐句。点击节目或谱面上的小节，可以从那里听起。选择「静听」可暂时隐藏谱面与座席。
 
